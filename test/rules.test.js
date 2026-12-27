@@ -101,7 +101,7 @@ test('advice anchor is best of last 3 analysed sessions, not the latest', () => 
   assert.deepEqual(r.advice, [
     'Form check: drop to 55 kg for 3×8 with clean reps. Add 2.5 kg back each week you keep the reps clean, until you are past 60 kg.',
     'If your form is fine at 60 kg: hold the weight and chase 9 on the top set. When every working set hits 10, add 2.5 kg.',
-    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
+    'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
 });
 
@@ -134,7 +134,7 @@ test('pounds inferred from 135 lb weights stored as kg; 5 lb step', () => {
   assert.deepEqual(r.advice, [
     'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 135 lb.',
     'If your form is fine at 135 lb: hold the weight and chase 9 on the top set. When every working set hits 10, add 5 lb.',
-    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
+    'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
 });
 
@@ -155,8 +155,14 @@ test('rep-only advice', () => {
   const r = analyze([row(30, null, 8), row(14, null, 8), row(7, null, 8), row(0, null, 8)], NOW);
   assert.deepEqual(r.advice, [
     'Form check: take the easier step of the variation (or add assistance) and rebuild 3×8 clean. If form is fine: chase 9 on the top set.',
-    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
+    'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
+});
+
+test('stuck at 10+ reps suggests the heavier 5–8 rep block', () => {
+  const r = analyze([row(30, 60, 10), row(14, 60, 10), row(7, 60, 10), row(0, 60, 10)], NOW);
+  assert.equal(r.verdict, 'stuck');
+  assert.equal(r.advice.at(-1), 'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 5–8 reps with more weight, then come back.');
 });
 
 test('partial plateau: top set rising but back-off sets flat -> note', () => {

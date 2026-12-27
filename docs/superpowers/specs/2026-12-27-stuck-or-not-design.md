@@ -185,9 +185,12 @@ on the top set."
 
 Not stuck and too early: `advice` is empty.
 
-Every stuck verdict also ends with a third advice line: "Also worth trying: put this lift
-earlier in your session, and drop to 2 sets if you do 3 or more." (set-specific / exercise
-order levers from The Incredible Bulk's TikTok on plateaus).
+Every stuck verdict also ends with a third advice line (no set count — that is up to the
+lifter): "Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at
+10–12 reps with lighter weight, then come back." When the anchor is at 10+ reps the
+suggested block is the opposite direction: "…or spend 3–4 weeks at 5–8 reps with more
+weight, then come back." (exercise order / rep-range levers from The Incredible Bulk's
+TikTok on plateaus).
 
 **Partial-plateau note** (weighted only, from the same video): each session's back-off set
 is its second-highest-e1RM working set. When the verdict is Not stuck but the best back-off

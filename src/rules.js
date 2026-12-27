@@ -145,7 +145,6 @@ export function analyze(rows, nowMs, unit) {
     }
   }
 
-  const ORDER_TIP = 'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.';
   const advice = [];
   if (verdict === 'stuck' && anchor) {
     const reps = anchor.top.reps;
@@ -162,7 +161,9 @@ export function analyze(rows, nowMs, unit) {
     } else {
       advice.push(`Form check: take the easier step of the variation (or add assistance) and rebuild 3×${reps} clean. If form is fine: chase ${reps + 1} on the top set.`);
     }
-    advice.push(ORDER_TIP);
+    advice.push(reps <= 9
+      ? 'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.'
+      : 'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 5–8 reps with more weight, then come back.');
   }
 
   return {
