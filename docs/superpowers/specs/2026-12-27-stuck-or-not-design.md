@@ -111,23 +111,44 @@ Settled edge cases (builder check, 2026-12-27):
 - Too-early precedence: fewer than 3 recent sessions wins ("Need N more sessions on this
   lift"); only when that is satisfied and `old` is empty does it say "Needs a session
   from 3+ weeks back".
-- `latestTopSetWeight` / `topSetReps` for the advice = the most recent session's top set
-  *in the analysed mode's sessions* (i.e. the most recent weighted top set in weighted
-  mode).
-- Reset rounding: nearest `2.5` kg, halves rounding up, minimum `2.5` kg.
+- **Advice anchor** = the best top set among the last 3 analysed sessions (the analysed
+  mode's sessions, chronological; weighted: highest e1RM, tie → most recent; rep-only:
+  most reps, tie → most recent). `anchorWeight`, `anchorReps` and `anchorDate` in the
+  advice all come from that set, never from a session's raw latest set.
+- **Hidden sessions**: sessions excluded by the mode filter are counted, not silently
+  dropped. "2 bodyweight sessions hidden — this verdict only compares weighted top sets."
+  (or "1 weighted session hidden — this verdict only compares bodyweight/rep sets"). The
+  count is 0 and the line hidden when nothing was dropped.
+- **Units**: Hevy stores kg only. The page has a `kg | lb` toggle; default is inferred
+  from the lift — lb if the median of the analysed top-set weights is within 0.3 lb of a
+  5-lb multiple, else kg — and the toggle overrides it for the session. In lb mode all
+  displayed weights and advice numbers are converted (`1 kg = 2.20462 lb`): evidence
+  weights to the nearest 1 lb, e1RM to 1 decimal, the plate step is `5 lb` and the
+  minimum is `5 lb`; in kg mode the step and minimum are `2.5 kg`. Rounding happens in
+  the display unit. The not-stuck headline converts its two e1RM numbers too.
+- **Form-reset weight** = `0.9 × anchorWeight` rounded to the nearest step in the
+  display unit (halves rounding up), minimum one step. It is used only if it is
+  strictly below `anchorWeight`. If it can't be (e.g. anchor 2.5 kg, 5 kg, 5 lb or
+  10 lb, where rounding lands back on the anchor), advice line 1 becomes a rep-change
+  reset instead: keep the weight, do `3 × max(1, anchorReps − 2)` slow, strict reps, and
+  add a rep each week until `anchorReps` is clean.
 
 ## Evidence and advice (agreed with the user)
 
-`analyze(rows, nowMs)` returns exactly this shape:
+`analyze(rows, nowMs, unit)` returns exactly this shape (`unit` is `"kg"` or `"lb"`,
+default `"kg"`):
 
 ```
 {
   verdict: "stuck" | "not_stuck" | "too_early",
   mode: "weighted" | "reps_only",
+  unit: "kg" | "lb",
   topSets: [{ date, weightKg, reps, e1rm, recent }],  // chronological, last 10 shown
   oldBest:   { value, date },      // e1RM (weighted) or reps (rep-only); null if none
   recentBest:{ value, date },
+  anchor:    { date, weightKg, reps, e1rm },  // best of last 3 analysed sessions
   sessionsRecent, sessionsOld,
+  hiddenSessions: { count, text }, // sessions excluded by the mode filter; text "" if 0
   headline: "…",                   // one line
   advice: ["…", "…"]               // empty unless stuck
 }
@@ -137,22 +158,29 @@ Headlines: stuck — "No new best in 3 weeks"; not stuck — "Best e1RM went 74.
 since Dec 5" (or for rep-only, "Top set went 8 → 9 reps"); too early — "Need N more
 sessions on this lift" or "Needs a session from 3+ weeks back".
 
-Advice when **stuck**, weighted, in this order:
+Advice when **stuck**, weighted, in this order (all numbers in the display unit, from
+the anchor set):
 
-1. Form reset. `resetKg = max(STEP_KG, round(0.9 × latestTopSetWeight / 2.5) × 2.5)`
-   (60 → 55, 100 → 90, 20 → 17.5, never below 2.5).
-   "Form check: drop to [resetKg] kg for 3×[topSetReps] with clean reps. Add 2.5 kg back
-   each week you keep the reps clean, until you are past [latestTopSetWeight] kg."
+1. Form reset. `reset = roundToStep(0.9 × anchorWeight)`, step 2.5 kg / 5 lb, minimum
+   one step; used only when `reset < anchorWeight` (strictly).
+   - when it is: "Form check: drop to [reset] [unit] for 3×[anchorReps] with clean reps.
+     Add [step] back each week you keep the reps clean, until you are past
+     [anchorWeight] [unit]."
+   - when it isn't: "Form check: keep [anchorWeight] [unit] and do 3×[max(1, anchorReps
+     − 2)] slow, strict reps. Add a rep each week until [anchorReps] clean, then chase
+     [anchorReps + 1]."
 2. Double progression.
-   "If your form is fine at [latestTopSetWeight] kg: hold the weight and chase
-   [topSetReps + 1] on the top set. When every working set hits [topSetReps + 2], add
-   2.5 kg."
+   "If your form is fine at [anchorWeight] [unit]: hold the weight and chase
+   [anchorReps + 1] on the top set. When every working set hits [anchorReps + 2], add
+   [step]."
 
-`topSetReps` / `latestTopSetWeight` come from the most recent session's top set.
+e.g. anchor 60 kg × 8 → reset 55 kg (0.9 × 60 = 54 → nearest 2.5). Anchor 135 lb × 8 →
+reset 120 lb (0.9 × 135 = 121.5 → nearest 5). Anchor 10 lb × 8 → reset 10 lb is not
+below 10 → rep-change reset at 3×6.
 
 Advice when stuck, rep-only: "Form check: take the easier step of the variation (or add
-assistance) and rebuild 3×[reps] clean. If form is fine: chase [reps + 1] on the top
-set."
+assistance) and rebuild 3×[anchorReps] clean. If form is fine: chase [anchorReps + 1]
+on the top set."
 
 Not stuck and too early: `advice` is empty.
 
@@ -169,6 +197,8 @@ Top set each session
   Dec 18   62.5 kg × 6    e1RM 75.0
   Dec 26   60 kg × 8      e1RM 76.0
   Best last 3 wks 76.0  vs  76.0 before  →  flat
+  2 bodyweight sessions hidden — this verdict only compares weighted top sets.
+                                                  [kg | lb]
 
 What to do next session
   1. Form check: drop to 55 kg for 3×8 with clean reps. Add 2.5 kg back each week you
@@ -182,14 +212,22 @@ What to do next session
 Repo at `C:\Users\edwar\Projects\stuck-or-not`:
 
 ```
-wrangler.jsonc      name stuck-or-not, assets ./public, KV binding TOKENS, var HEVY_CLIENT_ID
+wrangler.jsonc      name stuck-or-not, main src/worker.js, assets ./public, KV binding TOKENS
+                    (HEVY_CLIENT_ID + HEVY_CLIENT_SECRET come from env: .env locally,
+                    Worker secrets when deployed — never in this file)
 src/worker.js       fetch handler: OAuth + JSON API. No framework.
-src/rules.js        pure analyze(rows, nowMs); imports nothing
+src/rules.js        pure analyze(rows, nowMs, unit); imports nothing
 test/rules.test.js  node:test + node:assert fixtures
 public/index.html   single page, inline CSS and JS, no build step
 README.md           what it is, local checks, deploy + Hevy app setup
-.gitignore          .wrangler, node_modules
+.gitignore          .wrangler, node_modules, .env
+.env.example        HEVY_CLIENT_ID=, HEVY_CLIENT_SECRET=  (real .env is gitignored)
 ```
+
+The client secret is server-side only: locally it lives in the gitignored `.env`
+(loaded with `npx wrangler dev --env-file .env`), and deployed as the Worker secret
+`HEVY_CLIENT_SECRET` (`npx wrangler secret put`). It is never written into
+`wrangler.jsonc`, the browser or git.
 
 Worker routes:
 
@@ -204,8 +242,9 @@ Worker routes:
 - `GET /api/lifts` → session → access token → `/v1/exercise_templates` pages of 100 until
   a page returns fewer than 100 → `[{ id, title, type }]` filtered to types containing
   `reps`. All templates are returned; search happens in the browser.
-- `GET /api/verdict?id=<templateId>` → id must match `/^[A-Za-z0-9_-]{1,64}$/` → fetch
-  `/v1/exercise_history/{id}` → `analyze(rows, Date.now())` → JSON.
+- `GET /api/verdict?id=<templateId>&unit=kg|lb` → id must match `/^[A-Za-z0-9_-]{1,64}$/`
+  → fetch `/v1/exercise_history/{id}` → `analyze(rows, Date.now(), unit)` → JSON (an
+  absent/unknown `unit` falls back to the inferred unit for the lift).
 - No session, unknown session, or failed refresh → 401 JSON; the page returns to the
   Connect state.
 
@@ -222,18 +261,29 @@ templates, read-only; one "Connect Hevy" button) → lift picker (search box ove
 marker, old vs recent best, advice block). Loading and error states. Mobile-first width.
 No external assets, system fonts.
 
-Security: the client secret exists only as the Worker secret `HEVY_CLIENT_SECRET`;
-tokens never reach the browser; cookies HttpOnly/Secure/SameSite=Lax; `state` checked;
-`id` validated; no tokens logged; `/api/*` returns only computed numbers.
+Security: the client secret stays server-side — in the gitignored `.env` for local dev
+and as the Worker secret `HEVY_CLIENT_SECRET` when deployed, never in `wrangler.jsonc`,
+the browser or git; tokens never reach the browser; cookies HttpOnly/Secure/SameSite=Lax;
+`state` checked; `id` validated; no tokens logged; `/api/*` returns only computed
+numbers.
 
 ## Testing and verification
 
+- **The real Hevy login comes first.** Before any rule or UI work: run the Worker locally
+  with `npx wrangler dev --env-file .env`, open `http://localhost:8787/oauth/start` in a
+  browser, sign in with the user's own Hevy account, and see the session come back
+  (the callback stores a KV session and the page shows the connected username). Only
+  then build the rest. The login is re-verified on the deployed URL before submission.
 - `node --test test/rules.test.js` with fixtures: flat 3 weeks → stuck + both advice lines
   with the right numbers; e1RM up by weight → not stuck; e1RM up by reps only → not
   stuck; weight up and reps down at the same e1RM → stuck; 2 recent sessions → too early;
   no old sessions → too early; warmup and dropset rows excluded, failure included;
-  rep-only lift stuck and progressing; reset weight rounding (60 → 55, 100 → 90,
-  20 → 17.5, 2.5 → 2.5); rows with null weight or reps ignored.
+  rep-only lift stuck and progressing; advice anchor = best of the last 3 analysed
+  sessions (not the latest session); reset weight rounding (60 → 55, 100 → 90,
+  20 → 17.5); reset weight that can't go below the anchor (2.5 kg, 10 lb) → rep-change
+  reset; lb mode (135 lb → 120 lb, step 5 lb, evidence converted); unit inference from
+  lb-plate weights; mixed-lift hidden count and text; rows with null weight or reps
+  ignored.
 - After deploy: `npx wrangler deploy --dry-run` reports 1 asset from `./public`;
   `curl -sI …/oauth/start` is a 302 to hevy.com carrying client_id, redirect_uri and
   state; `/api/lifts` and `/api/verdict` without a cookie are 401; connecting with a real
@@ -242,14 +292,19 @@ tokens never reach the browser; cookies HttpOnly/Secure/SameSite=Lax; `state` ch
 
 ## One-time setup that needs the user
 
-1. `npx wrangler login`.
-2. `npx wrangler kv namespace create TOKENS` → put the id in `wrangler.jsonc`.
-3. Create the OAuth app at developers.hevy.com/apps, scopes `read-workout` +
-   `read-exercise`, redirect URI `https://stuck-or-not.<subdomain>.workers.dev/oauth/callback`
-   → client id into `wrangler.jsonc`, client secret via `npx wrangler secret put HEVY_CLIENT_SECRET`.
-4. Create a public GitHub repo and push (the submission needs a repo link).
-5. `npx wrangler deploy`, then test with the user's account and one friend's account.
-6. Three screenshots of the working app for the intake form.
+1. `npx wrangler login` and `npx wrangler kv namespace create TOKENS` → put the id in
+   `wrangler.jsonc`.
+2. Create the OAuth app at developers.hevy.com/apps with scopes `read-workout` +
+   `read-exercise`, and redirect URIs `http://localhost:8787/oauth/callback` (local dev)
+   and `https://stuck-or-not.<subdomain>.workers.dev/oauth/callback` (production; add
+   both if the portal allows several, otherwise dev first and swap before deploy). Put
+   client id and secret in the gitignored `.env` for local dev
+   (`HEVY_CLIENT_ID=…`, `HEVY_CLIENT_SECRET=…`).
+3. Create the public GitHub repo and push (the submission needs a repo link).
+4. `npx wrangler secret put HEVY_CLIENT_ID`, `npx wrangler secret put HEVY_CLIENT_SECRET`
+   and `npx wrangler deploy` (not `deploy --env-file`, which would upload the secret as
+   a plain var); test the live login, then one friend's account.
+5. Three screenshots of the working app for the intake form.
 
 ## Approaches considered
 
