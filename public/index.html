@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stuck or Not?</title>
+</head>
+<body>
+<main id="app">Loading…</main>
+<script>
+(async () => {
+  const app = document.getElementById('app');
+  const denied = new URLSearchParams(location.search).get('denied') === '1';
+  const res = await fetch('/api/me');
+  if (res.ok) {
+    const { username } = await res.json();
+    app.textContent = `Connected as ${username}`;
+    return;
+  }
+  app.textContent = '';
+  if (denied) {
+    const p = document.createElement('p');
+    p.textContent = 'Access was declined.';
+    app.append(p);
+  }
+  const a = document.createElement('a');
+  a.href = '/oauth/start';
+  a.textContent = 'Connect Hevy';
+  app.append(a);
+})();
+</script>
+</body>
+</html>

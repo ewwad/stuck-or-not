@@ -1,0 +1,7 @@
+{
+  "name": "stuck-or-not",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "kv_namespaces": [{ "binding": "TOKENS", "id": "9d3e1fffda0f48129c06bd4f94bf5a49" }]
+}
