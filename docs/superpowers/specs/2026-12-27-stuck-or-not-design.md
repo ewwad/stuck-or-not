@@ -63,6 +63,14 @@ Why Insight: a verdict, its evidence, and an action, from deterministic rules. N
 - `rpe` is optional and often null; there is no bodyweight field. Neither the verdict
   nor the advice may depend on RPE or on bodyweight.
 - 10 connected accounts work immediately, no review needed.
+- Request details: API base `https://api.hevyapp.com`, header `Authorization: Bearer
+  <access_token>`. Token endpoint `POST https://hevy.com/api/token`,
+  `Content-Type: application/x-www-form-urlencoded` for both exchange and refresh,
+  `client_id` and `client_secret` in the body (no `redirect_uri`, no basic auth, no
+  JSON). Refresh: `grant_type=refresh_token`, `refresh_token`, `client_id`,
+  `client_secret`. The refresh response carries `access_token`, `expires_in`,
+  `refresh_token` (no username/profile_pic); `exp = now + expires_in * 1000`, fall back
+  to 3600 s if `expires_in` is absent.
 
 ## Plateau rule (agreed with the user)
 
@@ -90,6 +98,23 @@ Constants: `WINDOW_DAYS = 21`, `MIN_RECENT_SESSIONS = 3`, `PROGRESS_RATIO = 1.02
    - **Not stuck** — otherwise.
 6. A lift is judged as rep-only when no session in recent has a weighted top set
    (`weight_kg > 0`). Weighted and rep-only are judged separately.
+
+Settled edge cases (builder check, 2026-12-27):
+
+- **Mixed lifts** (pull-ups logged bodyweight one week and loaded the next): in weighted
+  mode, only sessions whose top set has `weight_kg > 0` are counted and shown; rep-only
+  sessions are dropped before step 4. Rep-only mode is the mirror: only sessions with a
+  rep-only top set. So a weighted lift whose only weighted session is 4 weeks ago is
+  `Too early` (no weighted history 3+ weeks back), not a crash.
+- A lift with no sessions at all is `Too early`, mode reported as `reps_only`, headline
+  "Need 3 more sessions on this lift".
+- Too-early precedence: fewer than 3 recent sessions wins ("Need N more sessions on this
+  lift"); only when that is satisfied and `old` is empty does it say "Needs a session
+  from 3+ weeks back".
+- `latestTopSetWeight` / `topSetReps` for the advice = the most recent session's top set
+  *in the analysed mode's sessions* (i.e. the most recent weighted top set in weighted
+  mode).
+- Reset rounding: nearest `2.5` kg, halves rounding up, minimum `2.5` kg.
 
 ## Evidence and advice (agreed with the user)
 
