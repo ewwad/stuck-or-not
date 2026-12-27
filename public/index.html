@@ -26,11 +26,15 @@ main{max-width:480px;margin:0 auto;padding:0 16px 48px}
 .lead{margin-top:20px;color:var(--muted);font-size:16px}
 .muted{color:var(--muted);font-size:15px;margin:4px 0}
 p{margin:6px 0}
-.badge{display:inline-block;margin-top:18px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em}
-.badge.stuck{background:var(--orange-bg);color:var(--orange)}
-.badge.not_stuck{background:var(--green-bg);color:var(--green)}
-.badge.too_early{background:var(--fill);color:var(--grey)}
-.headline{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:10px 0 0}
+.verdict{margin-top:18px;border-radius:16px;padding:16px;background:var(--fill)}
+.verdict.stuck{background:var(--orange-bg)}
+.verdict.not_stuck{background:var(--green-bg)}
+.verdict.too_early{background:var(--fill)}
+.verdict-word{font-size:36px;font-weight:800;letter-spacing:.005em;line-height:1.05}
+.verdict.stuck .verdict-word{color:var(--orange)}
+.verdict.not_stuck .verdict-word{color:var(--green)}
+.verdict.too_early .verdict-word{color:var(--grey)}
+.verdict-sub{margin-top:6px;font-size:17px;font-weight:600;line-height:1.35}
 .note{background:var(--note);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px;line-height:1.4}
 .sec{font-size:17px;font-weight:700;margin:26px 0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -185,8 +189,9 @@ function renderResult(d) {
 
   app.replaceChildren(...[
     navBar(currentTitle, () => showPicker()),
-    h('span', { class: `badge ${d.verdict}`, text: labels[d.verdict] ?? d.verdict.toUpperCase() }),
-    h('p', { class: 'headline', text: d.headline }),
+    h('div', { class: `verdict ${d.verdict}` },
+      h('div', { class: 'verdict-word', text: labels[d.verdict] ?? d.verdict.toUpperCase() }),
+      h('div', { class: 'verdict-sub', text: d.headline })),
     d.note ? h('p', { class: 'note', text: d.note }) : null,
   ].filter(Boolean));
 

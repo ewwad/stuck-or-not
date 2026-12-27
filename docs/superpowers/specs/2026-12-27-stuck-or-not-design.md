@@ -275,8 +275,10 @@ Summary/History, Logging a workout, History): white background, #0B0B0B text,
 numbers, solid-blue primary button with 12px radius), grey #F2F2F7 pill
 chips/controls, nav bar with blue "‹ Lifts" back and centred 17px semibold title, big
 bold headings, sentence-case bold section headers with hairline tables, two-column stat
-rows with blue value, soft tinted verdict chips (orange stuck, green not stuck, grey too
-early). SF-style system font stack; no web fonts, no external requests. Dark mode option:
+rows with blue value, and a full-width hero verdict card at the top of the result — big
+36px 800-weight word in the soft tint (orange stuck, green not stuck, grey too early)
+with the one-line headline underneath. SF-style system font stack; no web fonts, no
+external requests. Dark mode option:
 `data-theme="dark"` on `<html>` swaps to iOS dark vars (bg #000, text #FFF, muted #98989F,
 sep #38383A, fill #2C2C2E, blue #0A84FF, tinted chips), defaults to the system
 `prefers-color-scheme`, and the nav-bar moon/sun button toggles it and stores the choice in
