@@ -5,20 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stuck or Not?</title>
 <style>
-:root{--text:#0B0B0B;--muted:#8E8E93;--sep:#E5E5EA;--fill:#F2F2F7;--blue:#007AFF;
-  --green:#1E8E3E;--green-bg:#E8F9EE;--orange:#C25E00;--orange-bg:#FFF1DF;--grey:#6B6B70}
+:root{--bg:#FFFFFF;--text:#0B0B0B;--muted:#8E8E93;--sep:#E5E5EA;--fill:#F2F2F7;--note:#F2F2F7;--blue:#007AFF;
+  --green:#1E8E3E;--green-bg:#E8F9EE;--orange:#C25E00;--orange-bg:#FFF1DF;--grey:#6B6B70;--chev:#C7C7CC;--hover:#FAFAFA}
+:root[data-theme="dark"]{--bg:#000000;--text:#FFFFFF;--muted:#98989F;--sep:#38383A;--fill:#2C2C2E;--note:#1C1C1E;--blue:#0A84FF;
+  --green:#30D158;--green-bg:#13321F;--orange:#FF9F0A;--orange-bg:#3A2A10;--grey:#98989F;--chev:#5C5C60;--hover:#111112}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--text);
+body{margin:0;background:var(--bg);color:var(--text);
   font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased}
 main{max-width:480px;margin:0 auto;padding:0 16px 48px}
 .nav{display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -16px;padding:0 8px;
-  border-bottom:1px solid var(--sep);position:sticky;top:0;background:#fff;z-index:5}
+  border-bottom:1px solid var(--sep);position:sticky;top:0;background:var(--bg);z-index:5}
 .nav-title{flex:1;margin:0;font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-side{width:64px;display:inline-block}
 .nav-back{background:none;border:0;color:var(--blue);font-size:17px;padding:0 8px;cursor:pointer;min-width:64px;text-align:left}
 .nav-back:hover{opacity:.7}
+.theme-btn{background:none;border:0;color:var(--blue);font-size:19px;line-height:1;padding:0 8px;cursor:pointer;min-width:64px;text-align:right}
+.theme-btn:hover{opacity:.7}
 .big-title{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:18px 0 4px}
+.lead{margin-top:20px;color:var(--muted);font-size:16px}
 .muted{color:var(--muted);font-size:15px;margin:4px 0}
 p{margin:6px 0}
 .badge{display:inline-block;margin-top:18px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em}
@@ -26,7 +31,7 @@ p{margin:6px 0}
 .badge.not_stuck{background:var(--green-bg);color:var(--green)}
 .badge.too_early{background:var(--fill);color:var(--grey)}
 .headline{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:10px 0 0}
-.note{background:var(--fill);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px;line-height:1.4}
+.note{background:var(--note);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px;line-height:1.4}
 .sec{font-size:17px;font-weight:700;margin:26px 0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 th{font-size:15px;font-weight:700;text-align:left;padding:10px 0;border-bottom:1px solid var(--sep)}
@@ -45,11 +50,12 @@ th:last-child,td:last-child{text-align:right}
 .toggle button{border:0;background:var(--fill);color:var(--text);font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
 .toggle button.on{background:var(--blue);color:#fff}
 input[type=search]{width:100%;padding:11px 14px;border:0;border-radius:10px;background:var(--fill);font-size:16px;color:var(--text);outline:none;margin-top:12px}
+input[type=search]::placeholder{color:var(--muted)}
 ul.lifts{list-style:none;margin:4px 0 0;padding:0 4px 0 0;max-height:62vh;overflow:auto;scrollbar-width:thin}
 ul.lifts li{border-bottom:1px solid var(--sep)}
 ul.lifts button{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:13px 2px;font-size:17px;color:var(--text);text-align:left;cursor:pointer}
-ul.lifts button::after{content:"›";color:#C7C7CC;font-size:21px;line-height:1;font-weight:400}
-ul.lifts button:hover{background:#FAFAFA}
+ul.lifts button::after{content:"›";color:var(--chev);font-size:21px;line-height:1;font-weight:400}
+ul.lifts button:hover{background:var(--hover)}
 .empty{display:block;padding:14px 2px;color:var(--muted);font-size:15px}
 .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;border:0;
   background:var(--fill);color:var(--text);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;margin-top:14px}
@@ -74,6 +80,21 @@ let lifts = null;
 let currentId = null;
 let currentTitle = '';
 
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  for (const b of document.querySelectorAll('.theme-btn')) b.textContent = t === 'dark' ? '☀' : '☾';
+}
+function toggleTheme() {
+  const t = currentTheme() === 'dark' ? 'light' : 'dark';
+  applyTheme(t);
+  localStorage.setItem('stuck-theme', t);
+}
+applyTheme(localStorage.getItem('stuck-theme')
+  || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
 function h(tag, props, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -93,14 +114,20 @@ function navBar(title, back) {
   return h('div', { class: 'nav' },
     back ? h('button', { class: 'nav-back', text: '‹ Lifts', onclick: back }) : h('span', { class: 'nav-side' }),
     h('h1', { class: 'nav-title', text: title }),
-    h('span', { class: 'nav-side' }));
+    h('button', {
+      class: 'theme-btn',
+      text: currentTheme() === 'dark' ? '☀' : '☾',
+      title: 'Toggle dark mode',
+      'aria-label': 'Toggle dark mode',
+      onclick: toggleTheme,
+    }));
 }
 
 function showConnect() {
   const denied = new URLSearchParams(location.search).get('denied') === '1';
   app.replaceChildren(...[
-    h('h1', { class: 'big-title', text: 'Stuck or Not?' }),
-    h('p', { class: 'muted', text: 'Pick a lift: see whether you have plateaued, the evidence, and what to do next session.' }),
+    navBar('Stuck or Not?', null),
+    h('p', { class: 'lead', text: 'Pick a lift: see whether you have plateaued, the evidence, and what to do next session.' }),
     denied ? h('p', { class: 'error', text: 'Access was declined.' }) : null,
     h('p', { class: 'muted', text: 'Reads your Hevy workouts and exercise templates, read-only.' }),
     h('p', {}, h('a', { class: 'btn primary', href: '/oauth/start', text: 'Connect Hevy' })),

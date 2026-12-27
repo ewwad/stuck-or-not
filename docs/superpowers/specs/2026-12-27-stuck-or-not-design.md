@@ -276,7 +276,11 @@ numbers, NEW tags, solid-blue primary button with 12px radius), grey #F2F2F7 pil
 chips/controls, nav bar with blue "‹ Lifts" back and centred 17px semibold title, big
 bold headings, sentence-case bold section headers with hairline tables, two-column stat
 rows with blue value, soft tinted verdict chips (orange stuck, green not stuck, grey too
-early). SF-style system font stack; no web fonts, no external requests.
+early). SF-style system font stack; no web fonts, no external requests. Dark mode option:
+`data-theme="dark"` on `<html>` swaps to iOS dark vars (bg #000, text #FFF, muted #98989F,
+sep #38383A, fill #2C2C2E, blue #0A84FF, tinted chips), defaults to the system
+`prefers-color-scheme`, and the nav-bar moon/sun button toggles it and stores the choice in
+localStorage (`stuck-theme`).
 
 Security: the client secret stays server-side — in the gitignored `.env` for local dev
 and as the Worker secret `HEVY_CLIENT_SECRET` when deployed, never in `wrangler.jsonc`,
