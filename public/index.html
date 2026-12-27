@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 th{font-size:15px;font-weight:700;text-align:left;padding:10px 0;border-bottom:1px solid var(--sep)}
 td{padding:12px 0;border-bottom:1px solid var(--sep)}
 th:last-child,td:last-child{text-align:right}
-.new{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em;margin-left:6px;vertical-align:1.5px}
+.grp td{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;border-bottom:1px solid var(--sep)}
 .stats{display:flex;margin-top:16px}
 .stat{flex:1;min-width:0}
 .stat + .stat{border-left:1px solid var(--sep);padding-left:14px}
@@ -192,9 +192,16 @@ function renderResult(d) {
 
   if (d.topSets.length) {
     const tbody = h('tbody');
+    let group = null;
     for (const t of d.topSets) {
+      const g = t.recent ? 'recent' : 'old';
+      if (g !== group) {
+        tbody.append(h('tr', { class: 'grp' },
+          h('td', { colspan: '3', text: g === 'recent' ? 'Last 3 weeks' : 'Before' })));
+        group = g;
+      }
       tbody.append(h('tr', {},
-        h('td', {}, shortDate(t.date), t.recent ? h('span', { class: 'new', text: 'NEW' }) : null),
+        h('td', { text: shortDate(t.date) }),
         h('td', { text: t.weightKg == null ? `${t.reps} reps` : `${w(t.weightKg)} × ${t.reps}` }),
         h('td', { text: t.e1rm == null ? '—' : e1(t.e1rm) })));
     }

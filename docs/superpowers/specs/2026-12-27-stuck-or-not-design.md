@@ -267,12 +267,12 @@ token; upgrade to a per-user Durable Object lock only if a user hits it.`
 
 Front-end, one page, three states: Connect (says it reads workouts and exercise
 templates, read-only; one "Connect Hevy" button) → lift picker (search box over the list)
-→ result (verdict badge, headline, evidence table with date / top set / e1RM / recent
-marker, old vs recent best, advice block). Loading and error states. Mobile-first width.
+→ result (verdict badge, headline, evidence table with date / top set / e1RM grouped by
+"Before" / "Last 3 weeks" divider rows, old vs recent best, advice block). Loading and error states. Mobile-first width.
 Hevy app look (from the Hevy screens on Vibecode's Design Library — Exercise detail
 Summary/History, Logging a workout, History): white background, #0B0B0B text,
 #8E8E93 secondary, 1px #E5E5EA hairlines, iOS blue #007AFF accent (active pill, links,
-numbers, NEW tags, solid-blue primary button with 12px radius), grey #F2F2F7 pill
+numbers, solid-blue primary button with 12px radius), grey #F2F2F7 pill
 chips/controls, nav bar with blue "‹ Lifts" back and centred 17px semibold title, big
 bold headings, sentence-case bold section headers with hairline tables, two-column stat
 rows with blue value, soft tinted verdict chips (orange stuck, green not stuck, grey too
