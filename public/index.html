@@ -96,7 +96,7 @@ function showPicker(q = '') {
     const matches = lifts.filter((l) => l.title.toLowerCase().includes(q.toLowerCase()));
     list.replaceChildren(...(matches.length
       ? matches.map((l) => h('li', {}, h('button', { text: l.title, onclick: () => openVerdict(l.id, l.title) })))
-      : [h('li', {}, h('span', { class: 'empty', text: 'No lifts match' }))]));
+      : [h('li', {}, h('span', { class: 'empty', text: lifts.length ? 'No lifts match' : 'No lifts logged yet — log a workout in Hevy and come back' }))]));
   };
   fill();
   const input = h('input', { type: 'search', placeholder: 'Search lifts' });

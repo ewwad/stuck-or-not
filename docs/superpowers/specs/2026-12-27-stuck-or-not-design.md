@@ -239,9 +239,10 @@ Worker routes:
   `crypto.randomUUID()`, KV put `sess:<id>` = `{ refresh, access, exp }`, set cookie
   `son_sess` (HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age=60 days), 302 to `/`.
   `error=access_denied` → 302 to `/?denied=1` and the page says access was declined.
-- `GET /api/lifts` → session → access token → `/v1/exercise_templates` pages of 100 until
-  a page returns fewer than 100 → `[{ id, title, type }]` filtered to types containing
-  `reps`. All templates are returned; search happens in the browser.
+- `GET /api/lifts` → session → access token → pages of `/v1/workouts?pageSize=10` until
+  `page_count` (cap 100 pages), collecting `exercise_template_id` + `title` from each
+  workout's exercises, newest-used first, deduplicated → `[{ id, title }]` — only the
+  lifts the user actually logs.
 - `GET /api/verdict?id=<templateId>&unit=kg|lb` → id must match `/^[A-Za-z0-9_-]{1,64}$/`
   → fetch `/v1/exercise_history/{id}` → `analyze(rows, Date.now(), unit)` → JSON (an
   absent/unknown `unit` falls back to the inferred unit for the lift).

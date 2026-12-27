@@ -117,20 +117,34 @@ export default {
     if (url.pathname === '/api/lifts' && request.method === 'GET') {
       const s = await getSession(request, env);
       if (!s) return json({ error: 'unauthorized' }, 401);
-      const lifts = [];
-      for (let page = 1; page <= 20; page++) {
-        const res = await fetch(`${HEVY_API}/v1/exercise_templates?page=${page}&pageSize=100`, {
+      // Lifts the user actually trains, newest-used first, from their workout history.
+      const fetchPage = async (page) => {
+        const res = await fetch(`${HEVY_API}/v1/workouts?page=${page}&pageSize=10`, {
           headers: { Authorization: `Bearer ${s.access}` },
         });
-        if (!res.ok) return json({ error: 'hevy error' }, 502);
-        const data = await res.json();
-        const list = data.exercise_templates ?? [];
-        lifts.push(...list);
-        if (list.length < 100) break;
+        if (!res.ok) throw new Error(`hevy ${res.status}`);
+        return res.json();
+      };
+      const seen = new Map();
+      try {
+        const first = await fetchPage(1);
+        const total = Math.min(first.page_count ?? 1, 100);
+        const rest = await Promise.all(
+          Array.from({ length: total - 1 }, (_, i) => fetchPage(i + 2)),
+        );
+        for (const data of [first, ...rest]) {
+          for (const w of data.workouts ?? []) {
+            for (const e of w.exercises ?? []) {
+              if (!seen.has(e.exercise_template_id)) {
+                seen.set(e.exercise_template_id, { id: e.exercise_template_id, title: e.title });
+              }
+            }
+          }
+        }
+      } catch {
+        return json({ error: 'hevy error' }, 502);
       }
-      return json(lifts
-        .filter((e) => String(e.type ?? '').includes('reps'))
-        .map(({ id, title, type }) => ({ id, title, type })));
+      return json([...seen.values()]);
     }
 
     if (url.pathname === '/api/verdict' && request.method === 'GET') {
