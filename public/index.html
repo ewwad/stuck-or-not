@@ -4,29 +4,198 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stuck or Not?</title>
+<style>
+:root{--fg:#14161a;--muted:#6b7280;--line:#e5e7eb;--bad:#b45309;--good:#15803d;--grey:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0}
+h2{font-size:13px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:14px}
+.badge{display:inline-block;margin-top:14px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em;color:#fff}
+.badge.stuck{background:var(--bad)}
+.badge.not_stuck{background:var(--good)}
+.badge.too_early{background:var(--grey)}
+.headline{font-size:18px;font-weight:600;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td:last-child,th:last-child{text-align:right}
+.new{color:var(--good);font-size:11px;font-weight:700;margin-left:5px;text-transform:uppercase}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+ul.lifts{list-style:none;margin:10px 0 0;padding:0;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+ul.lifts li{border-bottom:1px solid var(--line)}
+ul.lifts li:last-child{border-bottom:0}
+ul.lifts button{width:100%;text-align:left;padding:11px 12px;border:0;background:none;font:inherit;cursor:pointer}
+ul.lifts button:hover{background:#f3f4f6}
+.empty{padding:11px 12px;color:var(--muted)}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;text-decoration:none;color:var(--fg);display:inline-block}
+.btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:underline}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.toggle button{border:0;background:#fff;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+.toggle button.on{background:var(--fg);color:#fff}
+ol.advice{padding-left:20px;margin:8px 0}
+ol.advice li{margin:0 0 10px}
+.hidden{color:var(--muted);font-size:13px;margin-top:8px}
+.error{color:#b3261e;margin-top:12px}
+</style>
 </head>
 <body>
-<main id="app">Loading…</main>
+<main id="app"><p class="muted">Loading…</p></main>
 <script>
-(async () => {
-  const app = document.getElementById('app');
+const app = document.getElementById('app');
+const LB = 2.20462;
+let username = null;
+let lifts = null;
+let currentId = null;
+let currentTitle = '';
+
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid != null) n.append(kid);
+  return n;
+}
+
+const shortDate = (iso) => new Date(`${iso}T00:00:00Z`)
+  .toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+function showConnect() {
   const denied = new URLSearchParams(location.search).get('denied') === '1';
+  app.replaceChildren(...[
+    h('h1', { text: 'Stuck or Not?' }),
+    h('p', { class: 'muted', text: 'Pick a lift: see whether you have plateaued, the evidence, and what to do next session.' }),
+    denied ? h('p', { class: 'error', text: 'Access was declined.' }) : null,
+    h('p', { text: 'Reads your Hevy workouts and exercise templates, read-only.' }),
+    h('p', {}, h('a', { class: 'btn primary', href: '/oauth/start', text: 'Connect Hevy' })),
+  ].filter(Boolean));
+}
+
+function showError(status) {
+  app.append(h('p', { class: 'error', text: `Could not load: ${status}` }));
+}
+
+async function getJson(path) {
+  const res = await fetch(path);
+  if (res.status === 401) { showConnect(); return null; }
+  if (!res.ok) { showError(res.status); return null; }
+  return res.json();
+}
+
+function showPicker(q = '') {
+  const list = h('ul', { class: 'lifts' });
+  const fill = () => {
+    const matches = lifts.filter((l) => l.title.toLowerCase().includes(q.toLowerCase()));
+    list.replaceChildren(...(matches.length
+      ? matches.map((l) => h('li', {}, h('button', { text: l.title, onclick: () => openVerdict(l.id, l.title) })))
+      : [h('li', {}, h('span', { class: 'empty', text: 'No lifts match' }))]));
+  };
+  fill();
+  const input = h('input', { type: 'search', placeholder: 'Search lifts' });
+  input.addEventListener('input', () => { q = input.value; fill(); });
+  app.replaceChildren(
+    h('h1', { text: 'Stuck or Not?' }),
+    h('p', { class: 'muted', text: `Connected as ${username}` }),
+    h('h2', { text: `Pick a lift (${lifts.length})` }),
+    input,
+    list,
+  );
+  input.focus();
+}
+
+async function openVerdict(id, title, unit) {
+  currentId = id;
+  currentTitle = title;
+  app.replaceChildren(
+    h('h1', { text: 'Stuck or Not?' }),
+    h('div', { class: 'row' }, h('p', { class: 'muted', text: title }), null),
+  );
+  const data = await getJson(`/api/verdict?id=${encodeURIComponent(id)}${unit ? `&unit=${unit}` : ''}`);
+  if (data) renderResult(data);
+}
+
+function renderResult(d) {
+  const unit = d.unit;
+  const weighted = d.mode === 'weighted';
+  const w = (kg) => (unit === 'lb' ? `${Math.round(kg * LB)} lb` : `${kg} kg`);
+  const e1 = (v) => (v == null ? '—' : unit === 'lb' ? `${(v * LB).toFixed(1)} lb` : `${v.toFixed(1)} kg`);
+  const best = (b) => (b == null ? '—' : weighted ? e1(b.value) : `${b.value} reps`);
+  const labels = { stuck: 'STUCK', not_stuck: 'NOT STUCK', too_early: 'TOO EARLY' };
+
+  app.replaceChildren(
+    h('h1', { text: 'Stuck or Not?' }),
+    h('div', { class: 'row' },
+      h('p', { class: 'muted', text: currentTitle }),
+      h('button', { class: 'link', text: '← change lift', onclick: () => showPicker() })),
+    h('span', { class: `badge ${d.verdict}`, text: labels[d.verdict] ?? d.verdict.toUpperCase() }),
+    h('p', { class: 'headline', text: d.headline }),
+  );
+
+  if (d.topSets.length) {
+    const tbody = h('tbody');
+    for (const t of d.topSets) {
+      tbody.append(h('tr', {},
+        h('td', {}, shortDate(t.date), t.recent ? h('span', { class: 'new', text: 'new' }) : null),
+        h('td', { text: t.weightKg == null ? `${t.reps} reps` : `${w(t.weightKg)} × ${t.reps}` }),
+        h('td', { text: t.e1rm == null ? '—' : e1(t.e1rm) })));
+    }
+    const table = h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { text: 'Date' }), h('th', { text: 'Top set' }), h('th', { text: 'e1RM' }))),
+      tbody);
+    app.append(
+      h('h2', { text: 'Top set each session' }),
+      table,
+      h('p', { class: 'muted', text: `Best last 3 weeks: ${best(d.recentBest)} vs ${best(d.oldBest)} before` }),
+    );
+  }
+
+  if (d.hiddenSessions && d.hiddenSessions.text) {
+    app.append(h('p', { class: 'hidden', text: d.hiddenSessions.text }));
+  }
+
+  if (weighted) {
+    const toggle = h('span', { class: 'toggle' });
+    for (const u of ['kg', 'lb']) {
+      toggle.append(h('button', {
+        text: u,
+        class: d.unit === u ? 'on' : '',
+        onclick: () => { if (d.unit !== u) openVerdict(currentId, currentTitle, u); },
+      }));
+    }
+    app.append(h('div', { class: 'row' }, h('span', { class: 'muted', text: 'Units' }), toggle));
+  }
+
+  if (d.advice && d.advice.length) {
+    const ol = h('ol', { class: 'advice' });
+    for (const line of d.advice) ol.append(h('li', { text: line }));
+    app.append(h('h2', { text: 'What to do next session' }), ol);
+  }
+}
+
+(async function boot() {
   const res = await fetch('/api/me');
-  if (res.ok) {
-    const { username } = await res.json();
-    app.textContent = `Connected as ${username}`;
-    return;
+  if (res.status === 401) return showConnect();
+  if (!res.ok) { app.replaceChildren(); showError(res.status); return; }
+  username = (await res.json()).username;
+  if (!lifts) {
+    const r = await fetch('/api/lifts');
+    if (r.status === 401) return showConnect();
+    if (!r.ok) {
+      app.replaceChildren(h('h1', { text: 'Stuck or Not?' }), h('p', { class: 'muted', text: `Connected as ${username}` }));
+      showError(r.status);
+      return;
+    }
+    lifts = await r.json();
   }
-  app.textContent = '';
-  if (denied) {
-    const p = document.createElement('p');
-    p.textContent = 'Access was declined.';
-    app.append(p);
-  }
-  const a = document.createElement('a');
-  a.href = '/oauth/start';
-  a.textContent = 'Connect Hevy';
-  app.append(a);
+  showPicker();
 })();
 </script>
 </body>
