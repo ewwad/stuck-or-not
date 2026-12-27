@@ -1,7 +1,10 @@
 // Stuck or Not? — Cloudflare Worker: Hevy OAuth + JSON API (no framework)
 
+import { analyze } from './rules.js';
+
 const HEVY_AUTHORIZE = 'https://hevy.com/oauth/authorize';
 const HEVY_TOKEN = 'https://hevy.com/api/token';
+const HEVY_API = 'https://api.hevyapp.com';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -13,6 +16,41 @@ function getCookie(request, name) {
     if (k === name) return v.join('=');
   }
   return null;
+}
+
+export async function refreshIfNeeded(env, sid, sess) {
+  if (sess.exp > Date.now() + 60_000) return sess.access;
+  const res = await fetch(HEVY_TOKEN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: sess.refresh,
+      client_id: env.HEVY_CLIENT_ID,
+      client_secret: env.HEVY_CLIENT_SECRET,
+    }),
+  });
+  if (!res.ok) {
+    await env.TOKENS.delete(`sess:${sid}`);
+    return null;
+  }
+  const t = await res.json();
+  await env.TOKENS.put(`sess:${sid}`, JSON.stringify({
+    access: t.access_token,
+    refresh: t.refresh_token ?? sess.refresh,
+    exp: Date.now() + (t.expires_in ?? 3600) * 1000,
+    username: sess.username,
+  }));
+  return t.access_token;
+}
+
+async function getSession(request, env) {
+  const sid = getCookie(request, 'son_sess');
+  if (!sid) return null;
+  const sess = await env.TOKENS.get(`sess:${sid}`, 'json');
+  if (!sess) return null;
+  const access = await refreshIfNeeded(env, sid, sess);
+  return access ? { access } : null;
 }
 
 export default {
@@ -74,6 +112,40 @@ export default {
       const sess = sid ? await env.TOKENS.get(`sess:${sid}`, 'json') : null;
       if (!sess) return json({ error: 'unauthorized' }, 401);
       return json({ username: sess.username });
+    }
+
+    if (url.pathname === '/api/lifts' && request.method === 'GET') {
+      const s = await getSession(request, env);
+      if (!s) return json({ error: 'unauthorized' }, 401);
+      const lifts = [];
+      for (let page = 1; page <= 20; page++) {
+        const res = await fetch(`${HEVY_API}/v1/exercise_templates?page=${page}&pageSize=100`, {
+          headers: { Authorization: `Bearer ${s.access}` },
+        });
+        if (!res.ok) return json({ error: 'hevy error' }, 502);
+        const data = await res.json();
+        const list = data.exercise_templates ?? [];
+        lifts.push(...list);
+        if (list.length < 100) break;
+      }
+      return json(lifts
+        .filter((e) => String(e.type ?? '').includes('reps'))
+        .map(({ id, title, type }) => ({ id, title, type })));
+    }
+
+    if (url.pathname === '/api/verdict' && request.method === 'GET') {
+      const s = await getSession(request, env);
+      if (!s) return json({ error: 'unauthorized' }, 401);
+      const id = url.searchParams.get('id') ?? '';
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return json({ error: 'bad id' }, 400);
+      const unitParam = url.searchParams.get('unit');
+      const unit = unitParam === 'kg' || unitParam === 'lb' ? unitParam : undefined;
+      const res = await fetch(`${HEVY_API}/v1/exercise_history/${id}`, {
+        headers: { Authorization: `Bearer ${s.access}` },
+      });
+      if (!res.ok) return json({ error: 'hevy error' }, 502);
+      const data = await res.json();
+      return json(analyze(data.exercise_history ?? [], Date.now(), unit));
     }
 
     return new Response('Not found', { status: 404 });
