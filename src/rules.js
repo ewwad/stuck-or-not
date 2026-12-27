@@ -154,12 +154,16 @@ export function analyze(rows, nowMs, unit) {
         : Number(anchor.top.weightKg.toFixed(2));
       const step = u === 'lb' ? 5 : 2.5;
       const reset = Math.max(step, Math.round((0.9 * aW) / step) * step);
+      const floor = Math.max(1, reps - 2);
+      const repChange = floor < reps
+        ? `Form check: keep ${aW} ${u} and work in the ${floor}–${reps} rep range with slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`
+        : `Form check: keep ${aW} ${u} and do ${reps} slow, strict rep${reps === 1 ? '' : 's'} per set. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`;
       advice.push(reset < aW
-        ? `Form check: drop to ${reset} ${u} for 3×${reps} with clean reps. Add ${step} ${u} back each week you keep the reps clean, until you are past ${aW} ${u}.`
-        : `Form check: keep ${aW} ${u} and do 3×${Math.max(1, reps - 2)} slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`);
+        ? `Form check: drop to ${reset} ${u} and work in the ${reps}–${reps + 2} rep range with clean form. Add ${step} ${u} back each week you keep the reps clean, until you are past ${aW} ${u}.`
+        : repChange);
       advice.push(`If your form is fine at ${aW} ${u}: hold the weight and chase ${reps + 1} on the top set. When every working set hits ${reps + 2}, add ${step} ${u}.`);
     } else {
-      advice.push(`Form check: take the easier step of the variation (or add assistance) and rebuild 3×${reps} clean. If form is fine: chase ${reps + 1} on the top set.`);
+      advice.push(`Form check: take the easier step of the variation (or add assistance) and rebuild in the ${reps}–${reps + 2} rep range clean. If form is fine: chase ${reps + 1} on the top set.`);
     }
     advice.push(reps <= 9
       ? 'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.'

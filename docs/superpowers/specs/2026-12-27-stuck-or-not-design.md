@@ -164,12 +164,8 @@ the anchor set):
 
 1. Form reset. `reset = roundToStep(0.9 × anchorWeight)`, step 2.5 kg / 5 lb, minimum
    one step; used only when `reset < anchorWeight` (strictly).
-   - when it is: "Form check: drop to [reset] [unit] for 3×[anchorReps] with clean reps.
-     Add [step] back each week you keep the reps clean, until you are past
-     [anchorWeight] [unit]."
-   - when it isn't: "Form check: keep [anchorWeight] [unit] and do 3×[max(1, anchorReps
-     − 2)] slow, strict reps. Add a rep each week until [anchorReps] clean, then chase
-     [anchorReps + 1]."
+   - when it is: "Form check: drop to [reset] [unit] and work in the [anchorReps]–[anchorReps + 2] rep range with clean form. Add [step] back each week you keep the reps clean, until you are past [anchorWeight] [unit]."
+   - when it isn't: "Form check: keep [anchorWeight] [unit] and work in the [max(1, anchorReps − 2)]–[anchorReps] rep range with slow, strict reps. Add a rep each week until [anchorReps] clean, then chase [anchorReps + 1]." (when the floor equals the anchor, i.e. 1 rep: "do [anchorReps] slow, strict rep per set")
 2. Double progression.
    "If your form is fine at [anchorWeight] [unit]: hold the weight and chase
    [anchorReps + 1] on the top set. When every working set hits [anchorReps + 2], add
@@ -179,9 +175,7 @@ e.g. anchor 60 kg × 8 → reset 55 kg (0.9 × 60 = 54 → nearest 2.5). Anchor 
 reset 120 lb (0.9 × 135 = 121.5 → nearest 5). Anchor 10 lb × 8 → reset 10 lb is not
 below 10 → rep-change reset at 3×6.
 
-Advice when stuck, rep-only: "Form check: take the easier step of the variation (or add
-assistance) and rebuild 3×[anchorReps] clean. If form is fine: chase [anchorReps + 1]
-on the top set."
+Advice when stuck, rep-only: "Form check: take the easier step of the variation (or add assistance) and rebuild in the [anchorReps]–[anchorReps + 2] rep range clean. If form is fine: chase [anchorReps + 1] on the top set."
 
 Not stuck and too early: `advice` is empty.
 

@@ -99,7 +99,7 @@ test('advice anchor is best of last 3 analysed sessions, not the latest', () => 
   assert.equal(r.verdict, 'stuck');
   assert.equal(r.anchor.date, '2026-12-13'); assert.equal(r.anchor.reps, 8);
   assert.deepEqual(r.advice, [
-    'Form check: drop to 55 kg for 3×8 with clean reps. Add 2.5 kg back each week you keep the reps clean, until you are past 60 kg.',
+    'Form check: drop to 55 kg and work in the 8–10 rep range with clean form. Add 2.5 kg back each week you keep the reps clean, until you are past 60 kg.',
     'If your form is fine at 60 kg: hold the weight and chase 9 on the top set. When every working set hits 10, add 2.5 kg.',
     'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
@@ -108,22 +108,26 @@ test('advice anchor is best of last 3 analysed sessions, not the latest', () => 
 test('reset rounds to 2.5 kg: 100 -> 90, 20 -> 17.5', () => {
   for (const [w, reset] of [[100, 90], [20, 17.5]]) {
     const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW, 'kg');
-    assert.match(r.advice[0], new RegExp(`^Form check: drop to ${reset} kg for 3×8 `));
+    assert.match(r.advice[0], new RegExp(`^Form check: drop to ${reset} kg and work in the 8–10 rep range `));
   }
 });
 
 test('no lower weight possible -> rep-change reset (2.5 kg)', () => {
   const r = analyze([row(30, 2.5, 8), row(14, 2.5, 8), row(7, 2.5, 8), row(0, 2.5, 8)], NOW);
   assert.equal(r.unit, 'kg');
-  assert.equal(r.advice[0], 'Form check: keep 2.5 kg and do 3×6 slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
+  assert.equal(r.advice[0], 'Form check: keep 2.5 kg and work in the 6–8 rep range with slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
 });
 
 test('rep-change reset never suggests fewer than 1 rep (top sets of 1, 2, 3 reps)', () => {
+  const expected = {
+    1: 'Form check: keep 2.5 kg and do 1 slow, strict rep per set. Add a rep each week until 1 clean, then chase 2.',
+    2: 'Form check: keep 2.5 kg and work in the 1–2 rep range with slow, strict reps. Add a rep each week until 2 clean, then chase 3.',
+    3: 'Form check: keep 2.5 kg and work in the 1–3 rep range with slow, strict reps. Add a rep each week until 3 clean, then chase 4.',
+  };
   for (const reps of [1, 2, 3]) {
     const r = analyze([row(30, 2.5, reps), row(14, 2.5, reps), row(7, 2.5, reps), row(0, 2.5, reps)], NOW);
     assert.equal(r.verdict, 'stuck');
-    assert.equal(r.advice[0],
-      `Form check: keep 2.5 kg and do 3×1 slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`);
+    assert.equal(r.advice[0], expected[reps]);
   }
 });
 
@@ -132,7 +136,7 @@ test('pounds inferred from 135 lb weights stored as kg; 5 lb step', () => {
   const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW);
   assert.equal(r.unit, 'lb');
   assert.deepEqual(r.advice, [
-    'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 135 lb.',
+    'Form check: drop to 120 lb and work in the 8–10 rep range with clean form. Add 5 lb back each week you keep the reps clean, until you are past 135 lb.',
     'If your form is fine at 135 lb: hold the weight and chase 9 on the top set. When every working set hits 10, add 5 lb.',
     'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
@@ -142,19 +146,19 @@ test('pounds: 10 lb anchor cannot drop a step -> rep-change reset', () => {
   const w = 10 / 2.20462;
   const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW);
   assert.equal(r.unit, 'lb');
-  assert.equal(r.advice[0], 'Form check: keep 10 lb and do 3×6 slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
+  assert.equal(r.advice[0], 'Form check: keep 10 lb and work in the 6–8 rep range with slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
 });
 
 test('explicit unit overrides inference', () => {
   const r = analyze([row(30, 60, 8), row(14, 60, 8), row(7, 60, 8), row(0, 60, 8)], NOW, 'lb');
   assert.equal(r.unit, 'lb');
-  assert.equal(r.advice[0], 'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 132 lb.');
+  assert.equal(r.advice[0], 'Form check: drop to 120 lb and work in the 8–10 rep range with clean form. Add 5 lb back each week you keep the reps clean, until you are past 132 lb.');
 });
 
 test('rep-only advice', () => {
   const r = analyze([row(30, null, 8), row(14, null, 8), row(7, null, 8), row(0, null, 8)], NOW);
   assert.deepEqual(r.advice, [
-    'Form check: take the easier step of the variation (or add assistance) and rebuild 3×8 clean. If form is fine: chase 9 on the top set.',
+    'Form check: take the easier step of the variation (or add assistance) and rebuild in the 8–10 rep range clean. If form is fine: chase 9 on the top set.',
     'Also worth trying: put this lift earlier in your session, or spend 3–4 weeks at 10–12 reps with lighter weight, then come back.',
   ]);
 });
