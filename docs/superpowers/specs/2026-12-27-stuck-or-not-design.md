@@ -269,10 +269,14 @@ Front-end, one page, three states: Connect (says it reads workouts and exercise
 templates, read-only; one "Connect Hevy" button) → lift picker (search box over the list)
 → result (verdict badge, headline, evidence table with date / top set / e1RM / recent
 marker, old vs recent best, advice block). Loading and error states. Mobile-first width.
-Hevy-like light theme: page #F2F4F7, text #191A1B, white cards/table with 1px #E4E6E9
-border and 14px radius, grey #E4E6E9 controls with 12px radius, blue #1E7BF2 links,
-tinted chips (amber = stuck, green = not stuck, grey = too early); Figtree (Google
-Fonts) for headings and controls, system stack for body.
+Hevy app look (from the Hevy screens on Vibecode's Design Library — Exercise detail
+Summary/History, Logging a workout, History): white background, #0B0B0B text,
+#8E8E93 secondary, 1px #E5E5EA hairlines, iOS blue #007AFF accent (active pill, links,
+numbers, NEW tags, solid-blue primary button with 12px radius), grey #F2F2F7 pill
+chips/controls, nav bar with blue "‹ Lifts" back and centred 17px semibold title, big
+bold headings, sentence-case bold section headers with hairline tables, two-column stat
+rows with blue value, soft tinted verdict chips (orange stuck, green not stuck, grey too
+early). SF-style system font stack; no web fonts, no external requests.
 
 Security: the client secret stays server-side — in the gitignored `.env` for local dev
 and as the Worker secret `HEVY_CLIENT_SECRET` when deployed, never in `wrangler.jsonc`,

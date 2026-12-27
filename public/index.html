@@ -4,61 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stuck or Not?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F2F4F7;--surface:#FFFFFF;--line:#E4E6E9;--text:#191A1B;--muted:#6E747B;--track:#E4E6E9;
-  --blue:#1E7BF2;--green:#0B6B3E;--green-bg:#DDF6E7;--amber:#8A4B00;--amber-bg:#FCEBD0;--grey-bg:#E9EDF2;--grey:#4B5563}
+:root{--text:#0B0B0B;--muted:#8E8E93;--sep:#E5E5EA;--fill:#F2F2F7;--blue:#007AFF;
+  --green:#1E8E3E;--green-bg:#E8F9EE;--orange:#C25E00;--orange-bg:#FFF1DF;--grey:#6B6B70}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+body{margin:0;background:#fff;color:var(--text);
+  font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased}
-main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
-h1,h2,.headline,.badge,.btn,.link,.toggle button,input[type=search],ul.lifts button{font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
-h2{font-size:12px;font-weight:700;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+main{max-width:480px;margin:0 auto;padding:0 16px 48px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -16px;padding:0 8px;
+  border-bottom:1px solid var(--sep);position:sticky;top:0;background:#fff;z-index:5}
+.nav-title{flex:1;margin:0;font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-side{width:64px;display:inline-block}
+.nav-back{background:none;border:0;color:var(--blue);font-size:17px;padding:0 8px;cursor:pointer;min-width:64px;text-align:left}
+.nav-back:hover{opacity:.7}
+.big-title{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:18px 0 4px}
+.muted{color:var(--muted);font-size:15px;margin:4px 0}
 p{margin:6px 0}
-.muted{color:var(--muted);font-size:14px}
-.badge{display:inline-block;margin-top:16px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.05em}
-.badge.stuck{background:var(--amber-bg);color:var(--amber)}
+.badge{display:inline-block;margin-top:18px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em}
+.badge.stuck{background:var(--orange-bg);color:var(--orange)}
 .badge.not_stuck{background:var(--green-bg);color:var(--green)}
-.badge.too_early{background:var(--grey-bg);color:var(--grey)}
-.headline{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 0}
-.note{background:var(--amber-bg);color:#5B3A00;padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-td:last-child,th:last-child{text-align:right}
-.new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
-input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--surface);color:var(--text);outline:none}
-input[type=search]:focus{border-color:#B9BEC4}
-ul.lifts{list-style:none;margin:10px 0 0;padding:0;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
-ul.lifts li{border-bottom:1px solid var(--line)}
-ul.lifts li:last-child{border-bottom:0}
-ul.lifts button{width:100%;text-align:left;padding:13px 14px;border:0;background:none;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
-ul.lifts button::after{content:"›";color:#A6ABB1;font-size:18px;font-weight:500;line-height:1}
-ul.lifts button:hover{background:#F7F9FB}
-.empty{display:block;padding:13px 14px;color:var(--muted);font-weight:400}
-.btn{padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--track);font:600 15px Figtree,-apple-system,sans-serif;cursor:pointer;text-decoration:none;color:var(--text);display:inline-block}
+.badge.too_early{background:var(--fill);color:var(--grey)}
+.headline{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:10px 0 0}
+.note{background:var(--fill);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px;line-height:1.4}
+.sec{font-size:17px;font-weight:700;margin:26px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-size:15px;font-weight:700;text-align:left;padding:10px 0;border-bottom:1px solid var(--sep)}
+td{padding:12px 0;border-bottom:1px solid var(--sep)}
+th:last-child,td:last-child{text-align:right}
+.new{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em;margin-left:6px;vertical-align:1.5px}
+.stats{display:flex;margin-top:16px}
+.stat{flex:1;min-width:0}
+.stat + .stat{border-left:1px solid var(--sep);padding-left:14px}
+.stat-l{color:var(--muted);font-size:13px}
+.stat-v{font-size:20px;font-weight:600;margin-top:2px}
+.stat-v.blue{color:var(--blue)}
+.hidden{color:var(--muted);font-size:13px;margin-top:14px}
+.chips{margin-top:18px}
+.toggle{display:inline-flex;gap:8px}
+.toggle button{border:0;background:var(--fill);color:var(--text);font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
+.toggle button.on{background:var(--blue);color:#fff}
+input[type=search]{width:100%;padding:11px 14px;border:0;border-radius:10px;background:var(--fill);font-size:16px;color:var(--text);outline:none;margin-top:12px}
+ul.lifts{list-style:none;margin:4px 0 0;padding:0 4px 0 0;max-height:62vh;overflow:auto;scrollbar-width:thin}
+ul.lifts li{border-bottom:1px solid var(--sep)}
+ul.lifts button{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:13px 2px;font-size:17px;color:var(--text);text-align:left;cursor:pointer}
+ul.lifts button::after{content:"›";color:#C7C7CC;font-size:21px;line-height:1;font-weight:400}
+ul.lifts button:hover{background:#FAFAFA}
+.empty{display:block;padding:14px 2px;color:var(--muted);font-size:15px}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;border:0;
+  background:var(--fill);color:var(--text);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;margin-top:14px}
+.btn.primary{background:var(--blue);color:#fff}
 .btn:hover{filter:brightness(.97)}
-.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
-.link{background:none;border:0;color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;padding:0;text-decoration:none}
+.link{background:none;border:0;color:var(--blue);font-size:15px;font-weight:600;cursor:pointer;padding:0;text-decoration:none}
 .link:hover{text-decoration:underline}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.toggle{display:inline-flex;background:var(--track);border-radius:10px;padding:3px}
-.toggle button{border:0;background:transparent;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);border-radius:8px}
-.toggle button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-ol.advice{list-style:none;padding:0;margin:8px 0;counter-reset:step}
-ol.advice li{counter-increment:step;position:relative;padding:12px 14px 12px 46px;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font-size:15px}
-ol.advice li::before{content:counter(step);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--text);color:#fff;font:700 12px Figtree,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center}
-.hidden{color:var(--muted);font-size:13px;margin-top:8px}
-.error{color:#B3261E;margin-top:12px}
+ol.advice{list-style:none;padding:0;margin:0;counter-reset:step}
+ol.advice li{counter-increment:step;position:relative;padding:12px 0 12px 30px;border-bottom:1px solid var(--sep);font-size:16px}
+ol.advice li::before{content:counter(step) ".";position:absolute;left:0;top:12px;color:var(--blue);font-weight:700;font-size:16px}
+.caveat{font-size:13px;margin-top:14px}
+.error{color:#FF3B30;margin-top:12px;font-size:15px}
 </style>
 </head>
 <body>
-<main id="app"><p class="muted">Loading…</p></main>
+<main id="app"><p class="muted" style="margin-top:20px">Loading…</p></main>
 <script>
 const app = document.getElementById('app');
 const LB = 2.20462;
@@ -82,13 +89,20 @@ function h(tag, props, ...kids) {
 const shortDate = (iso) => new Date(`${iso}T00:00:00Z`)
   .toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
+function navBar(title, back) {
+  return h('div', { class: 'nav' },
+    back ? h('button', { class: 'nav-back', text: '‹ Lifts', onclick: back }) : h('span', { class: 'nav-side' }),
+    h('h1', { class: 'nav-title', text: title }),
+    h('span', { class: 'nav-side' }));
+}
+
 function showConnect() {
   const denied = new URLSearchParams(location.search).get('denied') === '1';
   app.replaceChildren(...[
-    h('h1', { text: 'Stuck or Not?' }),
+    h('h1', { class: 'big-title', text: 'Stuck or Not?' }),
     h('p', { class: 'muted', text: 'Pick a lift: see whether you have plateaued, the evidence, and what to do next session.' }),
     denied ? h('p', { class: 'error', text: 'Access was declined.' }) : null,
-    h('p', { text: 'Reads your Hevy workouts and exercise templates, read-only.' }),
+    h('p', { class: 'muted', text: 'Reads your Hevy workouts and exercise templates, read-only.' }),
     h('p', {}, h('a', { class: 'btn primary', href: '/oauth/start', text: 'Connect Hevy' })),
   ].filter(Boolean));
 }
@@ -115,23 +129,21 @@ function showPicker(q = '') {
   fill();
   const input = h('input', { type: 'search', placeholder: 'Search lifts' });
   input.addEventListener('input', () => { q = input.value; fill(); });
-  app.replaceChildren(
-    h('h1', { text: 'Stuck or Not?' }),
+  app.replaceChildren(...[
+    navBar('Stuck or Not?', null),
     h('p', { class: 'muted', text: `Connected as ${username}` }),
-    h('h2', { text: `Pick a lift (${lifts.length})` }),
+    h('h2', { class: 'big-title', text: 'Pick a Lift' }),
+    h('p', { class: 'muted', text: `${lifts.length} lifts from your history` }),
     input,
     list,
-  );
+  ]);
   input.focus();
 }
 
 async function openVerdict(id, title, unit) {
   currentId = id;
   currentTitle = title;
-  app.replaceChildren(
-    h('h1', { text: 'Stuck or Not?' }),
-    h('div', { class: 'row' }, h('p', { class: 'muted', text: title }), null),
-  );
+  app.replaceChildren(navBar(title, () => showPicker()), h('p', { class: 'muted', text: 'Loading…' }));
   const data = await getJson(`/api/verdict?id=${encodeURIComponent(id)}${unit ? `&unit=${unit}` : ''}`);
   if (data) renderResult(data);
 }
@@ -145,10 +157,7 @@ function renderResult(d) {
   const labels = { stuck: 'STUCK', not_stuck: 'NOT STUCK', too_early: 'TOO EARLY' };
 
   app.replaceChildren(...[
-    h('h1', { text: 'Stuck or Not?' }),
-    h('div', { class: 'row' },
-      h('p', { class: 'muted', text: currentTitle }),
-      h('button', { class: 'link', text: '← change lift', onclick: () => showPicker() })),
+    navBar(currentTitle, () => showPicker()),
     h('span', { class: `badge ${d.verdict}`, text: labels[d.verdict] ?? d.verdict.toUpperCase() }),
     h('p', { class: 'headline', text: d.headline }),
     d.note ? h('p', { class: 'note', text: d.note }) : null,
@@ -158,7 +167,7 @@ function renderResult(d) {
     const tbody = h('tbody');
     for (const t of d.topSets) {
       tbody.append(h('tr', {},
-        h('td', {}, shortDate(t.date), t.recent ? h('span', { class: 'new', text: 'new' }) : null),
+        h('td', {}, shortDate(t.date), t.recent ? h('span', { class: 'new', text: 'NEW' }) : null),
         h('td', { text: t.weightKg == null ? `${t.reps} reps` : `${w(t.weightKg)} × ${t.reps}` }),
         h('td', { text: t.e1rm == null ? '—' : e1(t.e1rm) })));
     }
@@ -166,9 +175,15 @@ function renderResult(d) {
       h('thead', {}, h('tr', {}, h('th', { text: 'Date' }), h('th', { text: 'Top set' }), h('th', { text: 'e1RM' }))),
       tbody);
     app.append(
-      h('h2', { text: 'Top set each session' }),
+      h('h2', { class: 'sec', text: 'Top set each session' }),
       table,
-      h('p', { class: 'muted', text: `Best last 3 weeks: ${best(d.recentBest)} vs ${best(d.oldBest)} before` }),
+      h('div', { class: 'stats' },
+        h('div', { class: 'stat' },
+          h('div', { class: 'stat-l', text: 'Best last 3 weeks' }),
+          h('div', { class: 'stat-v blue', text: best(d.recentBest) })),
+        h('div', { class: 'stat' },
+          h('div', { class: 'stat-l', text: 'Best before' }),
+          h('div', { class: 'stat-v', text: best(d.oldBest) }))),
     );
   }
 
@@ -185,16 +200,16 @@ function renderResult(d) {
         onclick: () => { if (d.unit !== u) openVerdict(currentId, currentTitle, u); },
       }));
     }
-    app.append(h('div', { class: 'row' }, h('span', { class: 'muted', text: 'Units' }), toggle));
+    app.append(h('div', { class: 'chips' }, toggle));
   }
 
   if (d.advice && d.advice.length) {
     const ol = h('ol', { class: 'advice' });
     for (const line of d.advice) ol.append(h('li', { text: line }));
     app.append(
-      h('h2', { text: 'What to do next session' }),
+      h('h2', { class: 'sec', text: 'What to do next session' }),
       ol,
-      h('p', { class: 'muted', text: "The numbers can't see your form, sleep or food — check those too." }),
+      h('p', { class: 'muted caveat', text: "The numbers can't see your form, sleep or food — check those too." }),
     );
   }
 }
@@ -208,7 +223,7 @@ function renderResult(d) {
     const r = await fetch('/api/lifts');
     if (r.status === 401) return showConnect();
     if (!r.ok) {
-      app.replaceChildren(h('h1', { text: 'Stuck or Not?' }), h('p', { class: 'muted', text: `Connected as ${username}` }));
+      app.replaceChildren(navBar('Stuck or Not?', null));
       showError(r.status);
       return;
     }
