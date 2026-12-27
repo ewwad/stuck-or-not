@@ -213,7 +213,7 @@ test('rows without reps ignored; sessions unordered in; topSets capped at 10', (
 - Advice only when `verdict === 'stuck'` (otherwise `[]`):
   - weighted: `aW` = displayed anchor weight (`Math.round(anchor.weightKg * 2.20462)` in lb, else `anchor.weightKg`); `step` = 5 (lb) or 2.5 (kg); `reset = Math.max(step, Math.round(0.9 * aW / step) * step)`.
     - `reset < aW`: line 1 `` `Form check: drop to ${reset} ${unit} for 3×${reps} with clean reps. Add ${step} ${unit} back each week you keep the reps clean, until you are past ${aW} ${unit}.` ``
-    - otherwise line 1 `` `Form check: keep ${aW} ${unit} and do 3×${Math.max(1, reps - 2)} slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.` ``
+    - otherwise line 1 `` `Form check: keep ${aW} ${unit} and do 3×${Math.max(1, reps - 2)} slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.` `` — the suggested rep count is **floored at 1** (`Math.max(1, reps - 2)`), so top sets of 1, 2 or 3 reps all suggest `3×1`.
     - line 2, always: `` `If your form is fine at ${aW} ${unit}: hold the weight and chase ${reps + 1} on the top set. When every working set hits ${reps + 2}, add ${step} ${unit}.` ``
   - rep-only: one line `` `Form check: take the easier step of the variation (or add assistance) and rebuild 3×${reps} clean. If form is fine: chase ${reps + 1} on the top set.` ``
 - Headline for `not_stuck` in weighted mode: `oldBest.value` / `recentBest.value` stay in kg; the headline converts them for display with `f = unit === 'lb' ? 2.20462 : 1`: `` `Best e1RM went ${(oldBest.value * f).toFixed(1)} → ${(recentBest.value * f).toFixed(1)} ${unit} since ${MonD(oldBest.date)}` `` (kg mode output identical to Task 2).
@@ -242,6 +242,15 @@ test('no lower weight possible -> rep-change reset (2.5 kg)', () => {
   const r = analyze([row(30, 2.5, 8), row(14, 2.5, 8), row(7, 2.5, 8), row(0, 2.5, 8)], NOW);
   assert.equal(r.unit, 'kg');
   assert.equal(r.advice[0], 'Form check: keep 2.5 kg and do 3×6 slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
+});
+
+test('rep-change reset never suggests fewer than 1 rep (top sets of 1, 2, 3 reps)', () => {
+  for (const reps of [1, 2, 3]) {
+    const r = analyze([row(30, 2.5, reps), row(14, 2.5, reps), row(7, 2.5, reps), row(0, 2.5, reps)], NOW);
+    assert.equal(r.verdict, 'stuck');
+    assert.equal(r.advice[0],
+      `Form check: keep 2.5 kg and do 3×1 slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`);
+  }
 });
 
 test('pounds inferred from 135 lb weights stored as kg; 5 lb step', () => {
