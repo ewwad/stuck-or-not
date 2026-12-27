@@ -150,6 +150,7 @@ default `"kg"`):
   sessionsRecent, sessionsOld,
   hiddenSessions: { count, text }, // sessions excluded by the mode filter; text "" if 0
   headline: "…",                   // one line
+  note: "…",                       // partial-plateau note; "" when none
   advice: ["…", "…"]               // empty unless stuck
 }
 ```
@@ -183,6 +184,20 @@ assistance) and rebuild 3×[anchorReps] clean. If form is fine: chase [anchorRep
 on the top set."
 
 Not stuck and too early: `advice` is empty.
+
+Every stuck verdict also ends with a third advice line: "Also worth trying: put this lift
+earlier in your session, and drop to 2 sets if you do 3 or more." (set-specific / exercise
+order levers from The Incredible Bulk's TikTok on plateaus).
+
+**Partial-plateau note** (weighted only, from the same video): each session's back-off set
+is its second-highest-e1RM working set. When the verdict is Not stuck but the best back-off
+in the last 21 days did not beat the best back-off before by more than 2% (`≤ 1.02 ×`),
+`note` = "Top set is moving, but your back-off sets are flat over 3 weeks. Try dropping a
+set or adding a rest day — later sets stalling usually means volume is outrunning
+recovery."; otherwise `note` = "".
+
+The page shows `note` under the headline, and under the advice list: "The numbers can't
+see your form, sleep or food — check those too."
 
 Screen sketch:
 

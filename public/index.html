@@ -40,6 +40,7 @@ ul.lifts button:hover{background:#f3f4f6}
 ol.advice{padding-left:20px;margin:8px 0}
 ol.advice li{margin:0 0 10px}
 .hidden{color:var(--muted);font-size:13px;margin-top:8px}
+.note{background:#fff7ed;border-left:3px solid var(--bad);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:12px}
 .error{color:#b3261e;margin-top:12px}
 </style>
 </head>
@@ -130,14 +131,15 @@ function renderResult(d) {
   const best = (b) => (b == null ? '—' : weighted ? e1(b.value) : `${b.value} reps`);
   const labels = { stuck: 'STUCK', not_stuck: 'NOT STUCK', too_early: 'TOO EARLY' };
 
-  app.replaceChildren(
+  app.replaceChildren(...[
     h('h1', { text: 'Stuck or Not?' }),
     h('div', { class: 'row' },
       h('p', { class: 'muted', text: currentTitle }),
       h('button', { class: 'link', text: '← change lift', onclick: () => showPicker() })),
     h('span', { class: `badge ${d.verdict}`, text: labels[d.verdict] ?? d.verdict.toUpperCase() }),
     h('p', { class: 'headline', text: d.headline }),
-  );
+    d.note ? h('p', { class: 'note', text: d.note }) : null,
+  ].filter(Boolean));
 
   if (d.topSets.length) {
     const tbody = h('tbody');
@@ -176,7 +178,11 @@ function renderResult(d) {
   if (d.advice && d.advice.length) {
     const ol = h('ol', { class: 'advice' });
     for (const line of d.advice) ol.append(h('li', { text: line }));
-    app.append(h('h2', { text: 'What to do next session' }), ol);
+    app.append(
+      h('h2', { text: 'What to do next session' }),
+      ol,
+      h('p', { class: 'muted', text: "The numbers can't see your form, sleep or food — check those too." }),
+    );
   }
 }
 

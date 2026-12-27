@@ -101,6 +101,7 @@ test('advice anchor is best of last 3 analysed sessions, not the latest', () => 
   assert.deepEqual(r.advice, [
     'Form check: drop to 55 kg for 3×8 with clean reps. Add 2.5 kg back each week you keep the reps clean, until you are past 60 kg.',
     'If your form is fine at 60 kg: hold the weight and chase 9 on the top set. When every working set hits 10, add 2.5 kg.',
+    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
   ]);
 });
 
@@ -133,6 +134,7 @@ test('pounds inferred from 135 lb weights stored as kg; 5 lb step', () => {
   assert.deepEqual(r.advice, [
     'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 135 lb.',
     'If your form is fine at 135 lb: hold the weight and chase 9 on the top set. When every working set hits 10, add 5 lb.',
+    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
   ]);
 });
 
@@ -151,7 +153,36 @@ test('explicit unit overrides inference', () => {
 
 test('rep-only advice', () => {
   const r = analyze([row(30, null, 8), row(14, null, 8), row(7, null, 8), row(0, null, 8)], NOW);
-  assert.deepEqual(r.advice, ['Form check: take the easier step of the variation (or add assistance) and rebuild 3×8 clean. If form is fine: chase 9 on the top set.']);
+  assert.deepEqual(r.advice, [
+    'Form check: take the easier step of the variation (or add assistance) and rebuild 3×8 clean. If form is fine: chase 9 on the top set.',
+    'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.',
+  ]);
+});
+
+test('partial plateau: top set rising but back-off sets flat -> note', () => {
+  const rows = [
+    row(30, 60, 8, 'normal', 'a'), row(30, 60, 6, 'normal', 'a'), row(30, 60, 4, 'normal', 'a'),
+    row(14, 60, 8, 'normal', 'b'), row(14, 60, 6, 'normal', 'b'),
+    row(7, 60, 9, 'normal', 'c'), row(7, 60, 6, 'normal', 'c'),
+    row(0, 60, 9, 'normal', 'd'), row(0, 60, 6, 'normal', 'd'),
+  ];
+  const r = analyze(rows, NOW);
+  assert.equal(r.verdict, 'not_stuck');
+  assert.equal(r.note, 'Top set is moving, but your back-off sets are flat over 3 weeks. Try dropping a set or adding a rest day — later sets stalling usually means volume is outrunning recovery.');
+});
+
+test('note is empty when back-off sets are also progressing or verdict is stuck', () => {
+  const both = [
+    row(30, 60, 8, 'normal', 'a'), row(30, 60, 6, 'normal', 'a'),
+    row(14, 60, 9, 'normal', 'b'), row(14, 60, 8, 'normal', 'b'),
+    row(7, 60, 9, 'normal', 'c'), row(7, 60, 8, 'normal', 'c'),
+    row(0, 60, 9, 'normal', 'd'), row(0, 60, 8, 'normal', 'd'),
+  ];
+  assert.equal(analyze(both, NOW).verdict, 'not_stuck');
+  assert.equal(analyze(both, NOW).note, '');
+  const stuck = analyze([row(30, 60, 8), row(14, 60, 8), row(7, 60, 8), row(0, 60, 8)], NOW);
+  assert.equal(stuck.verdict, 'stuck');
+  assert.equal(stuck.note, '');
 });
 
 test('lb mode converts the not-stuck headline too', () => {

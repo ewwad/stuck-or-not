@@ -22,21 +22,19 @@ function resolveUnit(unit, mode, analysed) {
   return Math.abs(lb - 5 * Math.round(lb / 5)) <= 0.3 ? 'lb' : 'kg';
 }
 
-function topSetOf(sets) {
+function summarize(sets) {
   const weighted = sets.filter((s) => s.weight_kg > 0);
   if (weighted.length) {
-    let best = null;
-    for (const s of weighted) {
-      const e1rm = s.weight_kg * (1 + s.reps / 30);
-      if (!best || e1rm > best.e1rm) best = { weightKg: s.weight_kg, reps: s.reps, e1rm };
-    }
-    return best;
+    const scored = weighted
+      .map((s) => ({ weightKg: s.weight_kg, reps: s.reps, e1rm: s.weight_kg * (1 + s.reps / 30) }))
+      .sort((a, b) => b.e1rm - a.e1rm);
+    return { top: scored[0], backOff: scored[1] ?? null };
   }
-  let best = null;
+  let top = null;
   for (const s of sets) {
-    if (!best || s.reps > best.reps) best = { weightKg: null, reps: s.reps, e1rm: null };
+    if (!top || s.reps > top.reps) top = { weightKg: null, reps: s.reps, e1rm: null };
   }
-  return best;
+  return { top, backOff: null };
 }
 
 export function analyze(rows, nowMs, unit) {
@@ -51,7 +49,10 @@ export function analyze(rows, nowMs, unit) {
     s.sets.push(r);
   }
   const sessions = [...byWorkout.values()]
-    .map((s) => ({ start: s.start, top: topSetOf(s.sets) }))
+    .map((s) => {
+      const sum = summarize(s.sets);
+      return { start: s.start, top: sum.top, backOff: sum.backOff };
+    })
     .filter((s) => s.top)
     .sort((a, b) => a.start - b.start);
 
@@ -130,6 +131,21 @@ export function analyze(rows, nowMs, unit) {
     }
   }
 
+  let note = '';
+  if (wanted && verdict === 'not_stuck') {
+    const bestBack = (list) => {
+      let b = null;
+      for (const s of list) if (s.backOff && (b === null || s.backOff.e1rm > b)) b = s.backOff.e1rm;
+      return b;
+    };
+    const oldBack = bestBack(old);
+    const recentBack = bestBack(recent);
+    if (oldBack !== null && recentBack !== null && recentBack <= oldBack * PROGRESS_RATIO) {
+      note = 'Top set is moving, but your back-off sets are flat over 3 weeks. Try dropping a set or adding a rest day — later sets stalling usually means volume is outrunning recovery.';
+    }
+  }
+
+  const ORDER_TIP = 'Also worth trying: put this lift earlier in your session, and drop to 2 sets if you do 3 or more.';
   const advice = [];
   if (verdict === 'stuck' && anchor) {
     const reps = anchor.top.reps;
@@ -146,6 +162,7 @@ export function analyze(rows, nowMs, unit) {
     } else {
       advice.push(`Form check: take the easier step of the variation (or add assistance) and rebuild 3×${reps} clean. If form is fine: chase ${reps + 1} on the top set.`);
     }
+    advice.push(ORDER_TIP);
   }
 
   return {
@@ -160,6 +177,7 @@ export function analyze(rows, nowMs, unit) {
     sessionsOld: old.length,
     hiddenSessions: { count: hiddenCount, text: hiddenText },
     headline,
+    note,
     advice,
   };
 }
