@@ -10,6 +10,18 @@ const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 const monD = (iso) => new Date(`${iso}T00:00:00Z`)
   .toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
+const LB_PER_KG = 2.20462;
+
+function resolveUnit(unit, mode, analysed) {
+  if (unit === 'kg' || unit === 'lb') return unit;
+  if (mode !== 'weighted' || analysed.length === 0) return 'kg';
+  const ws = analysed.map((s) => s.top.weightKg).sort((a, b) => a - b);
+  const mid = ws.length >> 1;
+  const med = ws.length % 2 ? ws[mid] : (ws[mid - 1] + ws[mid]) / 2;
+  const lb = med * LB_PER_KG;
+  return Math.abs(lb - 5 * Math.round(lb / 5)) <= 0.3 ? 'lb' : 'kg';
+}
+
 function topSetOf(sets) {
   const weighted = sets.filter((s) => s.weight_kg > 0);
   if (weighted.length) {
@@ -27,7 +39,7 @@ function topSetOf(sets) {
   return best;
 }
 
-export function analyze(rows, nowMs) {
+export function analyze(rows, nowMs, unit) {
   const byWorkout = new Map();
   for (const r of rows ?? []) {
     if (r.reps == null || r.reps <= 0) continue;
@@ -78,6 +90,21 @@ export function analyze(rows, nowMs) {
     recent: s.start >= cutoff,
   }));
 
+  const u = resolveUnit(unit, mode, analysed);
+
+  let anchor = null;
+  let anchorRaw = null;
+  for (const s of analysed.slice(-3)) {
+    const v = wanted ? s.top.e1rm : s.top.reps;
+    if (anchorRaw === null || v >= anchorRaw) { anchorRaw = v; anchor = s; }
+  }
+  const anchorOut = anchor && {
+    date: isoDate(anchor.start),
+    weightKg: anchor.top.weightKg,
+    reps: anchor.top.reps,
+    e1rm: anchor.top.e1rm === null ? null : round1(anchor.top.e1rm),
+  };
+
   let verdict;
   let headline;
   if (recent.length < MIN_RECENT_SESSIONS) {
@@ -93,8 +120,9 @@ export function analyze(rows, nowMs) {
       : recentRaw.raw > oldRaw.raw;
     if (beaten) {
       verdict = 'not_stuck';
+      const f = u === 'lb' ? LB_PER_KG : 1;
       headline = wanted
-        ? `Best e1RM went ${oldBest.value.toFixed(1)} → ${recentBest.value.toFixed(1)} kg since ${monD(oldBest.date)}`
+        ? `Best e1RM went ${(oldBest.value * f).toFixed(1)} → ${(recentBest.value * f).toFixed(1)} ${u} since ${monD(oldBest.date)}`
         : `Top set went ${oldBest.value} → ${recentBest.value} reps`;
     } else {
       verdict = 'stuck';
@@ -102,15 +130,36 @@ export function analyze(rows, nowMs) {
     }
   }
 
+  const advice = [];
+  if (verdict === 'stuck' && anchor) {
+    const reps = anchor.top.reps;
+    if (wanted) {
+      const aW = u === 'lb'
+        ? Math.round(anchor.top.weightKg * LB_PER_KG)
+        : Number(anchor.top.weightKg.toFixed(2));
+      const step = u === 'lb' ? 5 : 2.5;
+      const reset = Math.max(step, Math.round((0.9 * aW) / step) * step);
+      advice.push(reset < aW
+        ? `Form check: drop to ${reset} ${u} for 3×${reps} with clean reps. Add ${step} ${u} back each week you keep the reps clean, until you are past ${aW} ${u}.`
+        : `Form check: keep ${aW} ${u} and do 3×${Math.max(1, reps - 2)} slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`);
+      advice.push(`If your form is fine at ${aW} ${u}: hold the weight and chase ${reps + 1} on the top set. When every working set hits ${reps + 2}, add ${step} ${u}.`);
+    } else {
+      advice.push(`Form check: take the easier step of the variation (or add assistance) and rebuild 3×${reps} clean. If form is fine: chase ${reps + 1} on the top set.`);
+    }
+  }
+
   return {
     verdict,
     mode,
+    unit: u,
     topSets,
     oldBest,
     recentBest,
+    anchor: anchorOut,
     sessionsRecent: recent.length,
     sessionsOld: old.length,
     hiddenSessions: { count: hiddenCount, text: hiddenText },
     headline,
+    advice,
   };
 }

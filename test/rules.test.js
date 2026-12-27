@@ -93,3 +93,74 @@ test('rows without reps ignored; sessions unordered in; topSets capped at 10', (
   assert.equal(r.sessionsRecent, 4);
   assert.equal(r.topSets[0].date < r.topSets.at(-1).date, true);
 });
+
+test('advice anchor is best of last 3 analysed sessions, not the latest', () => {
+  const r = analyze([row(30, 60, 8), row(21, 62.5, 6), row(14, 60, 8), row(7, 60, 7), row(0, 60, 6)], NOW);
+  assert.equal(r.verdict, 'stuck');
+  assert.equal(r.anchor.date, '2026-12-13'); assert.equal(r.anchor.reps, 8);
+  assert.deepEqual(r.advice, [
+    'Form check: drop to 55 kg for 3×8 with clean reps. Add 2.5 kg back each week you keep the reps clean, until you are past 60 kg.',
+    'If your form is fine at 60 kg: hold the weight and chase 9 on the top set. When every working set hits 10, add 2.5 kg.',
+  ]);
+});
+
+test('reset rounds to 2.5 kg: 100 -> 90, 20 -> 17.5', () => {
+  for (const [w, reset] of [[100, 90], [20, 17.5]]) {
+    const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW, 'kg');
+    assert.match(r.advice[0], new RegExp(`^Form check: drop to ${reset} kg for 3×8 `));
+  }
+});
+
+test('no lower weight possible -> rep-change reset (2.5 kg)', () => {
+  const r = analyze([row(30, 2.5, 8), row(14, 2.5, 8), row(7, 2.5, 8), row(0, 2.5, 8)], NOW);
+  assert.equal(r.unit, 'kg');
+  assert.equal(r.advice[0], 'Form check: keep 2.5 kg and do 3×6 slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
+});
+
+test('rep-change reset never suggests fewer than 1 rep (top sets of 1, 2, 3 reps)', () => {
+  for (const reps of [1, 2, 3]) {
+    const r = analyze([row(30, 2.5, reps), row(14, 2.5, reps), row(7, 2.5, reps), row(0, 2.5, reps)], NOW);
+    assert.equal(r.verdict, 'stuck');
+    assert.equal(r.advice[0],
+      `Form check: keep 2.5 kg and do 3×1 slow, strict reps. Add a rep each week until ${reps} clean, then chase ${reps + 1}.`);
+  }
+});
+
+test('pounds inferred from 135 lb weights stored as kg; 5 lb step', () => {
+  const w = 135 / 2.20462;
+  const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW);
+  assert.equal(r.unit, 'lb');
+  assert.deepEqual(r.advice, [
+    'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 135 lb.',
+    'If your form is fine at 135 lb: hold the weight and chase 9 on the top set. When every working set hits 10, add 5 lb.',
+  ]);
+});
+
+test('pounds: 10 lb anchor cannot drop a step -> rep-change reset', () => {
+  const w = 10 / 2.20462;
+  const r = analyze([row(30, w, 8), row(14, w, 8), row(7, w, 8), row(0, w, 8)], NOW);
+  assert.equal(r.unit, 'lb');
+  assert.equal(r.advice[0], 'Form check: keep 10 lb and do 3×6 slow, strict reps. Add a rep each week until 8 clean, then chase 9.');
+});
+
+test('explicit unit overrides inference', () => {
+  const r = analyze([row(30, 60, 8), row(14, 60, 8), row(7, 60, 8), row(0, 60, 8)], NOW, 'lb');
+  assert.equal(r.unit, 'lb');
+  assert.equal(r.advice[0], 'Form check: drop to 120 lb for 3×8 with clean reps. Add 5 lb back each week you keep the reps clean, until you are past 132 lb.');
+});
+
+test('rep-only advice', () => {
+  const r = analyze([row(30, null, 8), row(14, null, 8), row(7, null, 8), row(0, null, 8)], NOW);
+  assert.deepEqual(r.advice, ['Form check: take the easier step of the variation (or add assistance) and rebuild 3×8 clean. If form is fine: chase 9 on the top set.']);
+});
+
+test('lb mode converts the not-stuck headline too', () => {
+  const r = analyze([row(35, 60, 8), row(14, 62.5, 8), row(7, 62.5, 8), row(0, 62.5, 8)], NOW, 'lb');
+  assert.equal(r.headline, 'Best e1RM went 167.6 → 174.6 lb since Nov 22');
+});
+
+test('not stuck and too early carry no advice', () => {
+  assert.deepEqual(analyze([row(30, 60, 8), row(14, 70, 8), row(7, 70, 8), row(0, 70, 8)], NOW).advice, []);
+  assert.deepEqual(analyze([], NOW).advice, []);
+  assert.equal(analyze([], NOW).anchor, null);
+});
