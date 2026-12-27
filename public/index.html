@@ -4,44 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stuck or Not?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--fg:#14161a;--muted:#6b7280;--line:#e5e7eb;--bad:#b45309;--good:#15803d;--grey:#4b5563}
+:root{--bg:#F2F4F7;--surface:#FFFFFF;--line:#E4E6E9;--text:#191A1B;--muted:#6E747B;--track:#E4E6E9;
+  --blue:#1E7BF2;--green:#0B6B3E;--green-bg:#DDF6E7;--amber:#8A4B00;--amber-bg:#FCEBD0;--grey-bg:#E9EDF2;--grey:#4B5563}
 *{box-sizing:border-box}
-body{margin:0;background:#fafafa;color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:22px;margin:0}
-h2{font-size:13px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+h1,h2,.headline,.badge,.btn,.link,.toggle button,input[type=search],ul.lifts button{font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
+h2{font-size:12px;font-weight:700;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 p{margin:6px 0}
 .muted{color:var(--muted);font-size:14px}
-.badge{display:inline-block;margin-top:14px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em;color:#fff}
-.badge.stuck{background:var(--bad)}
-.badge.not_stuck{background:var(--good)}
-.badge.too_early{background:var(--grey)}
-.headline{font-size:18px;font-weight:600;margin:8px 0 0}
-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--muted);font-size:13px}
+.badge{display:inline-block;margin-top:16px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.05em}
+.badge.stuck{background:var(--amber-bg);color:var(--amber)}
+.badge.not_stuck{background:var(--green-bg);color:var(--green)}
+.badge.too_early{background:var(--grey-bg);color:var(--grey)}
+.headline{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:10px 0 0}
+.note{background:var(--amber-bg);color:#5B3A00;padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 td:last-child,th:last-child{text-align:right}
-.new{color:var(--good);font-size:11px;font-weight:700;margin-left:5px;text-transform:uppercase}
-input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
-ul.lifts{list-style:none;margin:10px 0 0;padding:0;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
+input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--surface);color:var(--text);outline:none}
+input[type=search]:focus{border-color:#B9BEC4}
+ul.lifts{list-style:none;margin:10px 0 0;padding:0;max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 ul.lifts li{border-bottom:1px solid var(--line)}
 ul.lifts li:last-child{border-bottom:0}
-ul.lifts button{width:100%;text-align:left;padding:11px 12px;border:0;background:none;font:inherit;cursor:pointer}
-ul.lifts button:hover{background:#f3f4f6}
-.empty{padding:11px 12px;color:var(--muted)}
-.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;text-decoration:none;color:var(--fg);display:inline-block}
-.btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
-.link{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:underline}
+ul.lifts button{width:100%;text-align:left;padding:13px 14px;border:0;background:none;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+ul.lifts button::after{content:"›";color:#A6ABB1;font-size:18px;font-weight:500;line-height:1}
+ul.lifts button:hover{background:#F7F9FB}
+.empty{display:block;padding:13px 14px;color:var(--muted);font-weight:400}
+.btn{padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--track);font:600 15px Figtree,-apple-system,sans-serif;cursor:pointer;text-decoration:none;color:var(--text);display:inline-block}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.link{background:none;border:0;color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;padding:0;text-decoration:none}
+.link:hover{text-decoration:underline}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.toggle button{border:0;background:#fff;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
-.toggle button.on{background:var(--fg);color:#fff}
-ol.advice{padding-left:20px;margin:8px 0}
-ol.advice li{margin:0 0 10px}
+.toggle{display:inline-flex;background:var(--track);border-radius:10px;padding:3px}
+.toggle button{border:0;background:transparent;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);border-radius:8px}
+.toggle button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+ol.advice{list-style:none;padding:0;margin:8px 0;counter-reset:step}
+ol.advice li{counter-increment:step;position:relative;padding:12px 14px 12px 46px;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font-size:15px}
+ol.advice li::before{content:counter(step);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--text);color:#fff;font:700 12px Figtree,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center}
 .hidden{color:var(--muted);font-size:13px;margin-top:8px}
-.note{background:#fff7ed;border-left:3px solid var(--bad);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:12px}
-.error{color:#b3261e;margin-top:12px}
+.error{color:#B3261E;margin-top:12px}
 </style>
 </head>
 <body>

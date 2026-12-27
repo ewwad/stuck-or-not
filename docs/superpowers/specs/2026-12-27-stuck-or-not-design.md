@@ -269,7 +269,10 @@ Front-end, one page, three states: Connect (says it reads workouts and exercise
 templates, read-only; one "Connect Hevy" button) → lift picker (search box over the list)
 → result (verdict badge, headline, evidence table with date / top set / e1RM / recent
 marker, old vs recent best, advice block). Loading and error states. Mobile-first width.
-No external assets, system fonts.
+Hevy-like light theme: page #F2F4F7, text #191A1B, white cards/table with 1px #E4E6E9
+border and 14px radius, grey #E4E6E9 controls with 12px radius, blue #1E7BF2 links,
+tinted chips (amber = stuck, green = not stuck, grey = too early); Figtree (Google
+Fonts) for headings and controls, system stack for body.
 
 Security: the client secret stays server-side — in the gitignored `.env` for local dev
 and as the Worker secret `HEVY_CLIENT_SECRET` when deployed, never in `wrangler.jsonc`,
